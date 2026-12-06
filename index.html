@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حسابداری فروشگاه امیر</title>
+<style>
+:root{--bg:#101216;--panel:#1b1f26;--panel2:#242a33;--gold:#f5bd24;--text:#f5f6f8;--muted:#aab1bd;--line:#343b47;--green:#22b86a;--red:#ef5b5b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}
+header{height:72px;background:#171b21;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:3}
+.brand{font-size:20px;font-weight:bold;color:var(--gold)}.brand span{font-size:25px;margin-left:10px}
+.wrap{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 72px)}
+aside{background:#171b21;padding:18px 12px;border-left:1px solid var(--line)}
+nav button{display:block;width:100%;text-align:right;padding:14px;margin:5px 0;background:transparent;color:var(--text);border:0;border-radius:9px;font:inherit;cursor:pointer}
+nav button.active,nav button:hover{background:var(--gold);color:#171717;font-weight:bold}
+main{padding:24px;min-width:0}.page{display:none}.page.active{display:block}
+h1{font-size:22px;margin:0 0 20px}.muted{color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.card,.box{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px}
+.card small{color:var(--muted)}.value{font-size:23px;font-weight:bold;margin-top:12px;color:var(--gold)}
+.grid2{display:grid;grid-template-columns:1.2fr 1fr;gap:15px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:15px}
+input,select{background:#11151a;color:var(--text);border:1px solid #424b59;border-radius:8px;padding:11px;font:inherit;min-width:0}
+input::placeholder{color:#828b98}button.primary,.btn{background:var(--gold);border:0;color:#171717;border-radius:8px;padding:11px 15px;font:inherit;font-weight:bold;cursor:pointer}
+button.secondary{background:#343b47;color:#fff;border:1px solid #4b5563;border-radius:8px;padding:10px 13px;cursor:pointer;font:inherit}
+button.danger{background:#642d32;color:#fff;border:0;border-radius:7px;padding:7px 10px;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:#15191f;border-radius:9px;overflow:hidden}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:right;font-size:13px}
+th{background:#2a3039;color:var(--gold)}tr:last-child td{border-bottom:0}
+.formgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.statline{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
+.total{font-size:20px;color:var(--gold);font-weight:bold}
+.notice{background:#302a19;color:#f5d77c;border:1px solid #66531e;padding:12px;border-radius:9px;font-size:13px;margin-bottom:16px}
+.empty{padding:25px;text-align:center;color:var(--muted)}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}aside{border:0;padding:8px;overflow:auto}nav{display:flex;gap:5px}nav button{white-space:nowrap;width:auto;margin:0}.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+@media(max-width:560px){main{padding:14px}.cards{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr 1fr}.card{padding:12px}.value{font-size:18px}header{padding:0 14px}}
+@media print{header,aside,.no-print{display:none!important}.wrap{display:block}main{padding:0}.page{display:none!important}#invoicePrint{display:block!important;background:white;color:black;padding:20px}#invoicePrint table{background:white;color:black}#invoicePrint th{background:#eee;color:black}#invoicePrint td,#invoicePrint th{border:1px solid #bbb}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span>♛</span> حسابداری فروشگاه امیر</div><div class="muted" id="today"></div></header>
+<div class="wrap">
+<aside class="no-print"><nav>
+<button class="active" data-page="dashboard">⌂ داشبورد</button>
+<button data-page="products">▦ مدیریت کالا</button>
+<button data-page="invoice">＋ فاکتور فروش</button>
+<button data-page="reports">▤ گزارشات فروش</button>
+<button data-page="settings">⚙ تنظیمات</button>
+</nav></aside>
+<main>
+<section id="dashboard" class="page active">
+<h1>داشبورد فروشگاه امیر</h1>
+<div class="cards">
+<div class="card"><small>مجموع فروش ثبت‌شده</small><div class="value" id="dSales">۰ تومان</div></div>
+<div class="card"><small>سود ناخالص تخمینی</small><div class="value" id="dProfit">۰ تومان</div></div>
+<div class="card"><small>تعداد فاکتورها</small><div class="value" id="dInvoices">۰</div></div>
+<div class="card"><small>تعداد کالاها</small><div class="value" id="dProducts">۰</div></div>
+</div>
+<div class="grid2"><div class="box"><h3>آخرین فاکتورها</h3><div id="recent"></div></div><div class="box"><h3>وضعیت انبار</h3><p class="muted">موجودی کالاها پس از ثبت فاکتور فروش به‌صورت خودکار کم می‌شود.</p><div id="stockSummary"></div></div></div>
+</section>
+<section id="products" class="page">
+<h1>مدیریت کالاها</h1>
+<div class="box">
+<div class="formgrid">
+<input id="pName" placeholder="نام کالا">
+<input id="pCode" placeholder="کد / بارکد">
+<input id="pBuy" type="number" min="0" placeholder="قیمت خرید (تومان)">
+<input id="pSell" type="number" min="0" placeholder="قیمت فروش (تومان)">
+<input id="pQty" type="number" min="0" placeholder="موجودی اولیه">
+<button class="primary" onclick="addProduct()">ثبت کالا</button>
+</div></div>
+<div class="toolbar" style="margin-top:15px"><input id="productSearch" placeholder="جستجوی کالا..." oninput="renderProducts()"></div>
+<div class="box"><div id="productsTable"></div></div>
+</section>
+<section id="invoice" class="page">
+<h1>صدور فاکتور فروش</h1>
+<div class="box">
+<div class="formgrid">
+<input id="customer" placeholder="نام مشتری (اختیاری)">
+<input id="invoiceDate" type="date">
+<select id="invoiceProduct"></select>
+<input id="invoiceQty" type="number" min="1" value="1" placeholder="تعداد">
+<input id="invoicePrice" type="number" min="0" placeholder="قیمت واحد">
+<button class="primary" onclick="addLine()">افزودن به فاکتور</button>
+</div>
+<div id="invoiceLines"></div>
+<div class="grid2" style="margin-top:15px">
+<div class="box">
+<div class="statline"><span>جمع کالاها</span><b id="subtotal">۰</b></div>
+<div class="statline"><span>تخفیف (تومان)</span><input id="discount" type="number" min="0" value="0" style="width:130px" oninput="renderInvoice()"></div>
+<div class="statline"><span>مالیات ارزش افزوده</span><b id="taxAmount">۰</b></div>
+<div class="statline total"><span>قابل پرداخت</span><b id="grandTotal">۰ تومان</b></div>
+</div>
+<div class="box">
+<p class="muted">مالیات براساس درصد تنظیم‌شده در بخش تنظیمات محاسبه می‌شود. نرخ پیش‌فرض صفر است.</p>
+<button class="primary" onclick="saveInvoice()">ثبت نهایی فاکتور</button>
+<button class="secondary" onclick="clearInvoice()">پاک‌کردن فاکتور</button>
+</div></div></div>
+</section>
+<section id="reports" class="page">
+<h1>گزارشات فروش</h1>
+<div class="cards">
+<div class="card"><small>فروش کل</small><div class="value" id="rSales">۰</div></div>
+<div class="card"><small>مالیات محاسبه‌شده</small><div class="value" id="rTax">۰</div></div>
+<div class="card"><small>تخفیف‌ها</small><div class="value" id="rDiscount">۰</div></div>
+<div class="card"><small>سود ناخالص</small><div class="value" id="rProfit">۰</div></div>
+</div><div class="box"><div id="reportTable"></div></div>
+</section>
+<section id="settings" class="page">
+<h1>تنظیمات فروشگاه</h1><div class="box" style="max-width:560px">
+<label>نام فروشگاه</label><input id="storeName" value="فروشگاه امیر" style="width:100%;margin:8px 0 18px">
+<label>درصد مالیات ارزش افزوده (قابل تنظیم)</label><input id="taxRate" type="number" min="0" max="100" step=".1" style="width:100%;margin:8px 0 18px">
+<button class="primary" onclick="saveSettings()">ذخیره تنظیمات</button>
+<hr style="border-color:var(--line);margin:20px 0">
+<button class="secondary" onclick="exportData()">خروجی پشتیبان JSON</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">بازیابی پشتیبان</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)">
+<p class="muted">اطلاعات این نسخه در حافظه مرورگر همین دستگاه ذخیره می‌شود. برای استفاده چندکاربره یا اتصال چند دستگاه، نسخه سروری لازم است.</p>
+</div></section>
+<section id="invoicePrint" class="page"></section>
+</main></div>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>(Number(n)||0).toLocaleString('fa-IR');
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let products=read('amir_products',[]), invoices=read('amir_invoices',[]), settings=read('amir_settings',{name:'فروشگاه امیر',tax:0}), lines=[];
+function persist(){localStorage.setItem('amir_products',JSON.stringify(products));localStorage.setItem('amir_invoices',JSON.stringify(invoices));localStorage.setItem('amir_settings',JSON.stringify(settings))}
+$('today').textContent=new Date().toLocaleDateString('fa-IR');
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(b.dataset.page).classList.add('active');refresh()});
+function addProduct(){let name=$('pName').value.trim(),buy=+$('pBuy').value,sell=+$('pSell').value,qty=+$('pQty').value;if(!name||sell<0||qty<0){alert('نام کالا و اطلاعات معتبر را وارد کنید.');return}products.push({id:Date.now(),name,code:$('pCode').value,buy,sell,qty});['pName','pCode','pBuy','pSell','pQty'].forEach(x=>$(x).value='');persist();refresh()}
+function renderProducts(){let q=$('productSearch').value.toLowerCase();let arr=products.filter(p=>(p.name+' '+p.code).toLowerCase().includes(q));$('productsTable').innerHTML=arr.length?`<table><thead><tr><th>کالا</th><th>کد</th><th>خرید</th><th>فروش</th><th>موجودی</th><th>عملیات</th></tr></thead><tbody>${arr.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.code||'-')}</td><td>${money(p.buy)}</td><td>${money(p.sell)}</td><td>${money(p.qty)}</td><td><button class="danger" onclick="deleteProduct(${p.id})">حذف</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">هنوز کالایی ثبت نشده است.</div>'}
+function deleteProduct(id){if(confirm('این کالا حذف شود؟')){products=products.filter(p=>p.id!==id);persist();refresh()}}
+function updateProductSelect(){$('invoiceProduct').innerHTML='<option value="">انتخاب کالا</option>'+products.map(p=>`<option value="${p.id}">${esc(p.name)} — ${money(p.sell)} تومان (موجودی: ${money(p.qty)})</option>`).join('')}
+$('invoiceProduct').onchange=()=>{let p=products.find(x=>x.id==$('invoiceProduct').value);if(p)$('invoicePrice').value=p.sell};
+function addLine(){let p=products.find(x=>x.id==$('invoiceProduct').value),qty=+$('invoiceQty').value,price=+$('invoicePrice').value;if(!p||qty<1||price<0){alert('کالا، تعداد و قیمت معتبر را انتخاب کنید.');return}if(qty>p.qty){alert('موجودی این کالا کافی نیست.');return}let old=lines.find(x=>x.id===p.id);if(old){if(old.qty+qty>p.qty){alert('موجودی کافی نیست.');return}old.qty+=qty;old.price=price}else lines.push({id:p.id,name:p.name,qty,price,buy:p.buy});$('invoiceQty').value=1;renderInvoice()}
+function calc(){let sub=lines.reduce((s,l)=>s+l.qty*l.price,0),disc=Math.min(Math.max(0,+$('discount').value||0),sub),tax=Math.round((sub-disc)*settings.tax/100);return{sub,disc,tax,total:sub-disc+tax}}
+function renderInvoice(){$('invoiceLines').innerHTML=lines.length?`<table><thead><tr><th>کالا</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th><th></th></tr></thead><tbody>${lines.map((l,i)=>`<tr><td>${esc(l.name)}</td><td>${l.qty}</td><td>${money(l.price)}</td><td>${money(l.qty*l.price)}</td><td><button class="danger" onclick="lines.splice(${i},1);renderInvoice()">حذف</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">هنوز کالایی به فاکتور اضافه نشده است.</div>';let c=calc();$('subtotal').textContent=money(c.sub)+' تومان';$('taxAmount').textContent=money(c.tax)+' تومان';$('grandTotal').textContent=money(c.total)+' تومان'}
+function clearInvoice(){lines=[];$('discount').value=0;renderInvoice()}
+function saveInvoice(){if(!lines.length){alert('فاکتور خالی است.');return}let c=calc();let inv={id:Date.now(),number:invoices.length+1,date:$('invoiceDate').value||new Date().toISOString().slice(0,10),customer:$('customer').value||'مشتری عادی',items:lines.map(x=>({...x})),...c};for(let l of lines){let p=products.find(x=>x.id===l.id);if(!p||p.qty<l.qty){alert('موجودی کالا تغییر کرده؛ فاکتور را بررسی کنید.');return}}lines.forEach(l=>products.find(p=>p.id===l.id).qty-=l.qty);invoices.unshift(inv);persist();printInvoice(inv);clearInvoice();$('customer').value='';refresh()}
+function printInvoice(inv){$('invoicePrint').innerHTML=`<div style="font-family:Tahoma;color:#111"><h2 style="text-align:center">${esc(settings.name)}</h2><h3 style="text-align:center">فاکتور فروش</h3><p>شماره فاکتور: ${inv.number}　 تاریخ: ${esc(inv.date)}　 مشتری: ${esc(inv.customer)}</p><table><tr><th>شرح کالا</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr>${inv.items.map(l=>`<tr><td>${esc(l.name)}</td><td>${l.qty}</td><td>${money(l.price)}</td><td>${money(l.qty*l.price)}</td></tr>`).join('')}</table><p>جمع: ${money(inv.sub)} تومان</p><p>تخفیف: ${money(inv.disc)} تومان</p><p>مالیات (${settings.tax}%): ${money(inv.tax)} تومان</p><h3>قابل پرداخت: ${money(inv.total)} تومان</h3><p>با تشکر از خرید شما</p><button class="primary no-print" onclick="window.print()">چاپ فاکتور</button></div>`;window.print()}
+function renderReports(){let s=invoices.reduce((a,x)=>a+x.total,0),t=invoices.reduce((a,x)=>a+x.tax,0),d=invoices.reduce((a,x)=>a+x.disc,0),p=invoices.reduce((a,x)=>a+x.items.reduce((z,l)=>z+(l.price-l.buy)*l.qty,0)-x.disc,0);$('rSales').textContent=money(s)+' تومان';$('rTax').textContent=money(t)+' تومان';$('rDiscount').textContent=money(d)+' تومان';$('rProfit').textContent=money(p)+' تومان';$('reportTable').innerHTML=invoices.length?`<table><tr><th>شماره</th><th>تاریخ</th><th>مشتری</th><th>فروش</th><th>مالیات</th><th>چاپ</th></tr>${invoices.map(x=>`<tr><td>${x.number}</td><td>${esc(x.date)}</td><td>${esc(x.customer)}</td><td>${money(x.total)}</td><td>${money(x.tax)}</td><td><button class="secondary" onclick="printInvoice(invoices.find(i=>i.id===${x.id}))">چاپ</button></td></tr>`).join('')}</table>`:'<div class="empty">هنوز فاکتوری ثبت نشده است.</div>'}
+function renderDashboard(){let sales=invoices.reduce((s,x)=>s+x.total,0),profit=invoices.reduce((s,x)=>s+x.items.reduce((z,l)=>z+(l.price-l.buy)*l.qty,0)-x.disc,0);$('dSales').textContent=money(sales)+' تومان';$('dProfit').textContent=money(profit)+' تومان';$('dInvoices').textContent=money(invoices.length);$('dProducts').textContent=money(products.length);$('recent').innerHTML=invoices.slice(0,5).map(x=>`<div class="statline"><span>فاکتور ${x.number} - ${esc(x.customer)}</span><b>${money(x.total)} تومان</b></div>`).join('')||'<div class="empty">فاکتوری ثبت نشده است.</div>';$('stockSummary').innerHTML=products.slice(0,6).map(p=>`<div class="statline"><span>${esc(p.name)}</span><b>${money(p.qty)} عدد</b></div>`).join('')||'<div class="empty">کالایی ثبت نشده است.</div>'}
+function saveSettings(){settings.name=$('storeName').value.trim()||'فروشگاه امیر';settings.tax=Math.max(0,Math.min(100,+$('taxRate').value||0));persist();alert('تنظیمات ذخیره شد.');refresh()}
+function exportData(){let blob=new Blob([JSON.stringify({products,invoices,settings},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='amir-accounting-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);products=d.products||[];invoices=d.invoices||[];settings=d.settings||settings;persist();refresh();alert('بازیابی انجام شد')}catch{alert('فایل پشتیبان معتبر نیست')}};r.readAsText(f)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function refresh(){renderDashboard();renderProducts();updateProductSelect();renderInvoice();renderReports();$('storeName').value=settings.name;$('taxRate').value=settings.tax}
+$('invoiceDate').value=new Date().toISOString().slice(0,10);refresh();
+</script></body></html>
